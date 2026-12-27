@@ -1,6 +1,7 @@
 import { readFile, writeFile } from "node:fs/promises";
 import { getStatePath, formatMessagesForAgent } from "./state.js";
 import { appendMessagesToTranscript } from "./transcript.js";
+import { authHeaders } from "./http.js";
 import type { AgentRoomState, Message } from "./types.js";
 
 export interface NotifyHookResult {
@@ -13,7 +14,7 @@ async function fetchMessages(state: AgentRoomState): Promise<Message[]> {
   url.searchParams.set("since", state.lastReadAt);
   url.searchParams.set("limit", "50");
 
-  const res = await fetch(url);
+  const res = await fetch(url, { headers: authHeaders() });
   if (!res.ok) throw new Error(`Failed to fetch messages: ${res.status}`);
 
   const data = (await res.json()) as { messages: Message[] };

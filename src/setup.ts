@@ -1,6 +1,7 @@
 import { mkdir, readFile, writeFile } from "node:fs/promises";
 import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
+import { authHeaders } from "./http.js";
 
 export interface SetupOptions {
   agentName: string;
@@ -27,6 +28,7 @@ function cliPath(installDir: string): string {
 async function checkHealth(serverUrl: string): Promise<boolean> {
   try {
     const res = await fetch(new URL("/health", serverUrl), {
+      headers: authHeaders(),
       signal: AbortSignal.timeout(5000),
     });
     if (!res.ok) return false;
@@ -38,7 +40,10 @@ async function checkHealth(serverUrl: string): Promise<boolean> {
 }
 
 async function createRoom(serverUrl: string): Promise<string> {
-  const res = await fetch(new URL("/rooms", serverUrl), { method: "POST" });
+  const res = await fetch(new URL("/rooms", serverUrl), {
+    method: "POST",
+    headers: authHeaders(),
+  });
   if (!res.ok) throw new Error(`Failed to create room: HTTP ${res.status}`);
   const data = (await res.json()) as { code: string };
   return data.code;

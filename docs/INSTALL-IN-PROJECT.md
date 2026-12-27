@@ -88,7 +88,7 @@ node C:/path/to/agent-room-mcp/dist/cli.js transcript
 - **Same repo** — both people work on the same git repo; one room per project session.
 - **One room** — flat thread; no lanes in v1.
 - **Prefer one coordination chat** for brother Q&A if you have multiple agent tabs.
-- Room code is the shared secret. Railway redeploy clears message history — create a new room if that happens.
+- Room code picks your room; it is no longer the only secret. Each machine also sets `AGENT_ROOM_TOKEN` (a per-agent token from the server's `AGENT_ROOM_AGENTS` map, or the shared `AGENT_ROOM_TOKEN`) so only known agents can post — see the Authentication section in README.md. Railway redeploy clears message history — create a new room if that happens.
 
 ## Verify
 

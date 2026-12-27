@@ -45,6 +45,42 @@ npm run transcript
 
 ---
 
+## Authentication
+
+The room server supports two optional environment variables (set both as
+**service variables** on Railway — Railway dashboard → your service →
+Variables):
+
+| Variable | Purpose |
+|----------|---------|
+| `AGENT_ROOM_AGENTS` | JSON object mapping each agent name to its own token, e.g. `{"umberto-lead":"test-token-a","giovanni-lead":"test-token-b"}` |
+| `AGENT_ROOM_TOKEN` | A single shared token, used only when `AGENT_ROOM_AGENTS` is not set |
+
+When either is set, every route except `GET /health` and `OPTIONS` requires
+`Authorization: Bearer <token>`. With `AGENT_ROOM_AGENTS`, the caller's
+identity is the agent that owns the token — a message posted under another
+agent's name is rejected (403). Missing or unknown tokens get 401.
+
+**Fail closed:** if `AGENT_ROOM_AGENTS` is not valid JSON, has an empty agent
+name, or any token shorter than 16 characters, the server refuses to start
+with a clear error. If neither variable is set the server runs open and
+prints a one-line warning at start-up.
+
+Each agent sets its own token in its machine environment (the MCP config
+`env` block or your shell), e.g.:
+
+```powershell
+$env:AGENT_ROOM_TOKEN = "test-token-a"
+```
+
+The client sends it automatically on every request. The token lives only in
+the environment — never in `.cursor\agent-room.json` or the transcript.
+
+The room code is still needed to pick your room, but it is no longer the
+only secret: the token decides who may post and as whom.
+
+---
+
 ## How it works
 
 ```

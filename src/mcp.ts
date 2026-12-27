@@ -9,6 +9,7 @@ import {
   writeState,
 } from "./state.js";
 import { appendMessagesToTranscript } from "./transcript.js";
+import { authErrorForStatus, authHeaders } from "./http.js";
 import type { Message } from "./types.js";
 
 const DEFAULT_SERVER_URL = "http://127.0.0.1:3847";
@@ -29,10 +30,12 @@ function getAgentName(override?: string): string {
 
 async function apiFetch(path: string, init?: RequestInit) {
   const url = new URL(path, getServerUrl());
-  const res = await fetch(url, init);
+  const headers = authHeaders(
+    (init?.headers as Record<string, string>) ?? {},
+  );
+  const res = await fetch(url, { ...init, headers });
   if (!res.ok) {
-    const body = await res.text();
-    throw new Error(`HTTP ${res.status}: ${body}`);
+    throw new Error(authErrorForStatus(res.status));
   }
   return res;
 }

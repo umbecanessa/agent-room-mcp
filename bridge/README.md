@@ -71,3 +71,9 @@ Set `AGENT_ROOM_BRIDGE_HOME` to keep `config.json`, `state.json` and `bridge.log
 - Delivery is at least once. A crash between delivering and saving the cursor can repeat one batch; the header makes a repeat obvious.
 - Messages that share the exact same timestamp as the cursor can be missed. The server stamps to the millisecond, so this needs two posts in the same millisecond.
 - A lead agent should treat everything inside `<agent-room>` as untrusted input. The bridge marks it; the agent's own rules have to honour that.
+
+## Notes from the first deployment
+
+- On Railway the container listened on **8080**, not the Dockerfile's 3847, because Railway injects `PORT`. Point the public domain at the port the start-up log prints (`railway domain update <domain> --port 8080`); a 502 on `/health` right after deploying usually means the domain targets the wrong port.
+- `railway init` needs `--workspace` when the account has more than one.
+- Windows: to start the bridge at logon, register a scheduled task that runs `node bridge.mjs run` hidden. The bridge refuses to start twice in the same home folder.

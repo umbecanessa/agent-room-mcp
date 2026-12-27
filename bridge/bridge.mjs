@@ -27,6 +27,7 @@ const CONFIG = path.join(DIR, "config.json");
 const STATE = path.join(DIR, "state.json");
 const LOG = path.join(DIR, "bridge.log");
 const OFF = path.join(DIR, "off");
+const PID = path.join(DIR, "bridge.pid");
 const SERVICE = path.join(os.homedir(), ".config", "opencode", "service.json");
 
 const DEFAULTS = {
@@ -162,9 +163,33 @@ function recentBatches(state) {
   return state.batches.length;
 }
 
+// One bridge per home folder: a second one would deliver everything twice.
+function takeLock() {
+  try {
+    const pid = Number.parseInt(fs.readFileSync(PID, "utf8"), 10);
+    if (pid && pid !== process.pid) {
+      try {
+        process.kill(pid, 0);
+        fail(`A bridge is already running here (pid ${pid}). Stop it first, or delete ${PID} if that process is gone.`);
+      } catch (err) {
+        if (err.code === "EPERM") fail(`A bridge is already running here (pid ${pid}).`);
+      }
+    }
+  } catch {}
+  fs.writeFileSync(PID, String(process.pid));
+  const release = () => {
+    try {
+      if (fs.readFileSync(PID, "utf8") === String(process.pid)) fs.unlinkSync(PID);
+    } catch {}
+  };
+  process.on("exit", release);
+  for (const signal of ["SIGINT", "SIGTERM", "SIGBREAK"]) process.on(signal, () => process.exit(0));
+}
+
 async function run() {
   const cfg = loadConfig();
   need(cfg, "roomUrl", "roomCode", "agentName", "allow", "sessionID");
+  takeLock();
   const allow = new Set(cfg.allow);
   const state = loadState();
   if (!state.cursor) {

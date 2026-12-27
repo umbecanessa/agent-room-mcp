@@ -5,3 +5,8 @@ dist/
 .cursor/agent-room-transcript.md
 *.log
 .DS_Store
+
+bridge/config.json
+bridge/state.json
+bridge/bridge.log
+bridge/off

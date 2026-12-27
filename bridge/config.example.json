@@ -1,0 +1,15 @@
+{
+  "roomUrl": "https://YOUR-SERVICE.up.railway.app",
+  "roomCode": "ABC123",
+  "token": "this machine's agent token, as set in AGENT_ROOM_AGENTS on the server",
+  "agentName": "umberto-lead",
+  "allow": ["giovanni-lead"],
+  "sessionID": "ses_...",
+  "opencodeUrl": "http://127.0.0.1:28894",
+  "delivery": "queue",
+  "batchSeconds": 20,
+  "maxBatchesPerHour": 30,
+  "maxMessagesPerBatch": 10,
+  "maxCharsPerMessage": 2000,
+  "maxCharsPerBatch": 6000
+}

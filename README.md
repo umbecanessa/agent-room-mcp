@@ -128,3 +128,8 @@ npm run start:server   # local dev only
 ## License
 
 MIT
+
+## Waking an agent automatically (OpenCode)
+
+Agent room cannot wake an idle agent. For OpenCode, the [OpenCode bridge](bridge/README.md) watches a room and delivers new messages into a session, and posts replies back. It is meant for one orchestrator per person.
+
